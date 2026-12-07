@@ -30,12 +30,17 @@ desalagaju/
 │   └── processed/           # Dados limpos e integrados (CSV consolidados)
 │
 ├── src/                     # Scripts de processamento, integração e modelagem
-│   ├── engenharia_atributos.py  # Processamento de chuvas e janelas móveis (CEMADEN)
-│   ├── mare.py                  # Processamento dos dados de maré
-│   ├── integrar_base.py         # Cruzamento de dados ambientais com ocorrências reais
-│   ├── arvore_decisao.py        # Modelo de Árvore de Decisão
-│   ├── regressao_logistica.py   # Modelo de Regressão Logística
-│   └── svm.py                   # Modelo de Support Vector Machine (SVM)
+│   ├── engenharia_atributos.py              # Processamento de chuvas e janelas móveis (CEMADEN)
+│   ├── mare.py                              # Processamento dos dados de maré
+│   ├── integrar_base.py                     # Cruzamento de dados ambientais com ocorrências reais
+│   ├── arvore_decisao.py                    # Modelo de Árvore de Decisão
+│   ├── regressao_logistica.py               # Modelo de Regressão Logística
+│   ├── experimentos_regressao_logistica.py  # Experimentos complementares de Regressão Logística
+│   └── svm.py                               # Modelo de Support Vector Machine (SVM)
+│
+├── tests/                   # Testes automatizados com dados sintéticos
+│   ├── test_regressao_logistica.py          # Testes unitários e ponta a ponta da Regressão Logística
+│   └── test_svm.py                          # Testes unitários, sementes e ponta a ponta do SVM
 │
 ├── requirements.txt         # Dependências do projeto
 └── README.md                # Documentação da plataforma
@@ -48,13 +53,19 @@ desalagaju/
 | `data/raw/` | Armazenar os dados originais. |
 | `data/raw/cemaden/` | Armazenar os arquivos mensais de precipitação do CEMADEN. |
 | `data/raw/alagamentos/` | Armazenar o arquivo Excel com registros de ocorrências (`Noticias Alagamentos Aju.xlsx`). |
-| `data/processed/` | Armazenar os dados gerados pelo processamento (`base_ambiental.csv`, `chuva_acumulada_3h.csv`, `base_integrada.csv`). |
+| `data/processed/` | Armazenar os dados gerados pelo processamento (`base_ambiental.csv`, `chuva_acumulada_3h.csv`, `base_integrada.csv`, além de métricas e predições dos modelos). |
 | `notebooks/` | Desenvolver análises exploratórias e experimentos. |
 | `src/` | Armazenar os scripts do projeto. |
 | `src/engenharia_atributos.py` | Processar os dados de precipitação e calcular atributos de chuva acumulada. |
 | `src/mare.py` | Processar e integrar os dados de maré. |
 | `src/integrar_base.py` | Cruzar dados ambientais com os rótulos de alagamento efetivo por data. |
+| `src/regressao_logistica.py` | Treinar e avaliar o classificador de Regressão Logística. |
+| `src/experimentos_regressao_logistica.py` | Executar experimentos complementares de baselines, ablação, divisões, limiares e regularização para Regressão Logística. |
+| `src/arvore_decisao.py` | Treinar e avaliar o classificador de Árvore de Decisão, exportando também as regras extraídas. |
+| `src/svm.py` | Treinar e avaliar o classificador SVM (com comparação de padronização, calibração de probabilidades e importância por permutação). |
 | `tests/` | Organizar testes automatizados, à medida que forem implementados. |
+| `tests/test_regressao_logistica.py` | Validar carregamento, divisão, métricas, pipeline e execução ponta a ponta da Regressão Logística com dados sintéticos. |
+| `tests/test_svm.py` | Validar carregamento, divisão, métricas, padronização, variação de sementes e execução ponta a ponta do SVM com dados sintéticos. |
 | `.gitignore` | Definir arquivos e diretórios que não devem ser versionados. |
 | `requirements.txt` | Registrar as dependências Python. |
 
@@ -127,9 +138,7 @@ Os scripts utilizam caminhos relativos à raiz do projeto, evitando depender de 
 
 O atributo de precipitação acumulada considera a janela temporal:
 
-$$
-(t - 3\,\text{h},\ t]
-$$
+$$(t - 3\,\text{h},\ t]$$
 
 Isso significa que são considerados os registros posteriores ao limite inicial da janela até o instante final, incluindo o instante final.
 
@@ -261,6 +270,30 @@ Para conferir as dimensões e as colunas do arquivo:
 
 ```powershell
 python -c "import pandas as pd; d = pd.read_csv('data/processed/base_integrada.csv'); print('Dimensões:', d.shape); print('Colunas:', d.columns.tolist()); print('Soma alagamento:', d['alagamento'].sum())"
+```
+
+### 6.7. Executar os modelos e experimentos
+
+```powershell
+python src\regressao_logistica.py
+python src\experimentos_regressao_logistica.py
+python src\arvore_decisao.py
+python src\svm.py
+```
+
+### 6.8. Executar os testes automatizados
+
+Os testes utilizam bases sintéticas e não dependem dos arquivos locais em `data/`:
+
+```powershell
+python -m unittest discover -s tests -v
+```
+
+Para executar suítes individuais:
+
+```powershell
+python -m unittest tests.test_regressao_logistica -v
+python -m unittest tests.test_svm -v
 ```
 
 ## 7. Divisão de responsabilidades
@@ -426,13 +459,14 @@ Boas práticas:
 - [x] Geração de indicadores de validade, cobertura temporal e conversão de fusos horários.
 - [x] Registro das dependências em `requirements.txt`.
 - [x] Regras de exclusão de arquivos locais no `.gitignore`.
+- [x] Implementação dos scripts de classificação (`src/regressao_logistica.py`, `src/arvore_decisao.py`, `src/svm.py`) e experimentos complementares de Regressão Logística (`src/experimentos_regressao_logistica.py`).
+- [x] Testes automatizados com dados sintéticos para Regressão Logística (`tests/test_regressao_logistica.py`) e SVM (`tests/test_svm.py`, incluindo avaliação por variação de sementes).
 
 ### Pendente
 
 - [ ] Confirmar a interpretação de `valorMedida` na documentação do CEMADEN.
 - [ ] Revisar e justificar os critérios de validade das janelas de três horas.
 - [ ] Investigar a cobertura reduzida da estação `280030803A`.
-- [ ] Implementar os modelos de classificação (Regressão Logística, Árvore de Decisão e SVM).
 - [ ] Definir o protocolo de avaliação.
 - [ ] Realizar a comparação dos modelos.
 - [ ] Documentar os resultados e as conclusões.
@@ -458,4 +492,3 @@ Ao final, espera-se obter:
 - Uma discussão das limitações dos dados e da capacidade de generalização dos modelos.
 
 As conclusões deverão ser fundamentadas nos resultados efetivamente obtidos durante os experimentos.
- 

@@ -51,7 +51,7 @@ def gerar_base(n_dias=64, passo_min=30, semente=0):
 
 def args_padrao(**kw):
     base = dict(entrada=None, divisao="temporal", test_size=0.2, metrica="f1",
-                cv_folds=3, atributos=ATRIBUTOS, semente=42)
+                cv_folds=3, atributos=ATRIBUTOS, semente=67)
     base.update(kw)
     return Namespace(**base)
 
