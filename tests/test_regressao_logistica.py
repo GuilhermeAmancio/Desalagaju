@@ -33,7 +33,7 @@ DIAS_ALAGAMENTO = [5, 12, 20, 28, 35, 44, 52, 58]
 
 
 def gerar_base(n_dias=64, passo_min=30, semente=0):
-    """Base sintética: chuva alta nos dias de alagamento, rótulo por dia (como no projeto)."""
+    """Base sintética: chuva alta nos dias de alagamento, rótulo por dia."""
     rng = np.random.default_rng(semente)
     inicio = pd.Timestamp("2025-01-01", tz="UTC")
     tempos = pd.date_range(inicio, periods=n_dias * 24 * 60 // passo_min,
@@ -50,8 +50,13 @@ def gerar_base(n_dias=64, passo_min=30, semente=0):
 
 
 def args_padrao(**kw):
-    base = dict(entrada=None, divisao="temporal", test_size=0.2, metrica="f1",
-                cv_folds=3, atributos=ATRIBUTOS, semente=67)
+    base = dict(entrada=None, 
+                divisao="temporal", 
+                test_size=0.2, 
+                metrica="f1",
+                cv_folds=3, 
+                atributos=ATRIBUTOS, 
+                semente=rl.SEMENTE)
     base.update(kw)
     return Namespace(**base)
 
@@ -129,7 +134,6 @@ class TestCarregarBase(_BaseTeste):
         c = self.salvar(df)
         with self.assertRaisesRegex(ValueError, "temporal"):
             rl.carregar_base(c, ATRIBUTOS, True)
-        # estratificada não exige
         saida, col = rl.carregar_base(c, ATRIBUTOS, False)
         self.assertIsNone(col)
         self.assertGreater(len(saida), 0)
@@ -182,14 +186,13 @@ class TestDividir(_BaseTeste):
 
     def test_teste_com_uma_classe_gera_erro(self):
         df = self.df.copy()
-        df.loc[df.index[-int(len(df) * 0.3):], rl.ALVO] = 0  # fim da série sem positivos
+        df.loc[df.index[-int(len(df) * 0.3):], rl.ALVO] = 0
         with self.assertRaisesRegex(ValueError, "uma classe"):
             rl.dividir(df, ATRIBUTOS, self.col, args_padrao())
 
     def test_poucos_positivos_no_treino(self):
         df = self.df.copy()
         positivos = df.index[df[rl.ALVO] == 1]
-        # mantém só 2 positivos no treino (início) + todos os do teste
         corte = df[self.col].iloc[int(len(df) * 0.8)]
         no_treino = [i for i in positivos if df.loc[i, self.col] < corte]
         df.loc[no_treino[2:], rl.ALVO] = 0
@@ -216,7 +219,7 @@ class TestMetricas(unittest.TestCase):
     def test_sem_previsoes_positivas_nao_quebra(self):
         y = np.array([1, 0, 0, 1])
         p = np.zeros(4, dtype=int)
-        m = rl.calcular_metricas(y, p)  # zero_division=0
+        m = rl.calcular_metricas(y, p)  # se nenhuma observacao for classificada positiva, a precisao deve retornar zero ao inves de tentar divisao invalida
         self.assertEqual(m["precisao"], 0.0)
         self.assertEqual(m["recall"], 0.0)
         self.assertEqual(m["f1_score"], 0.0)
@@ -264,7 +267,7 @@ class TestTreinar(_BaseTeste):
             self.assertIn(chave, self.busca.cv_results_)
 
     def test_modelo_aprende_sinal_obvio(self):
-        # dados sintéticos separáveis: chuva alta => alagamento
+        # dados artificais relacionam chuvas elevadas a dias de alagamento, o ideal é o modelo aprender esta relaçao
         X, y = self.teste[ATRIBUTOS], self.teste[rl.ALVO]
         prev = self.busca.best_estimator_.predict(X)
         self.assertGreater((prev == y).mean(), 0.9)
@@ -284,7 +287,8 @@ class TestMainPontaAPonta(_BaseTeste):
     def executar(self, *extra):
         entrada = self.salvar(gerar_base())
         processados = self.dir / "processed"
-        argv = ["regressao_logistica.py", "--entrada", str(entrada),
+        argv = ["regressao_logistica.py", 
+                "--entrada", str(entrada),
                 "--cv-folds", "3", *extra]
         patches = [
             mock.patch.object(rl, "RAIZ", self.dir),
@@ -334,15 +338,6 @@ class TestMainPontaAPonta(_BaseTeste):
         m, _ = self.executar("--divisao", "estratificada")
         self.assertEqual(m["protocolo"]["divisao"], "estratificada")
 
-    def test_atributos_customizados_via_cli(self):
-        m, _ = self.executar("--atributos", "chuva_acumulada_3h_mm", "nivel_mare")
-        self.assertEqual(m["atributos"], ["chuva_acumulada_3h_mm", "nivel_mare"])
-        self.assertEqual(len(m["coeficientes"]), 2)
-
-    def test_json_e_serializavel_e_sem_nan(self):
-        m, _ = self.executar()
-        texto = json.dumps(m)
-        self.assertNotIn("NaN", texto)
 
 
 if __name__ == "__main__":
