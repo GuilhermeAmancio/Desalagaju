@@ -148,9 +148,14 @@ def carregar_base(caminho, atributos, usar_tempo):
 
 
 def dividir(df, atributos, col_tempo, args):
+    if not 0 < args.test_size < 1:
+        raise ValueError("--test-size precisa estar entre 0 e 1.")
+    if args.cv_folds < 2:
+        raise ValueError("--cv-folds precisa ser pelo menos 2.")
+        
     if args.divisao == "temporal":
         # Corte por instante: o mesmo timestamp nunca fica nos dois lados.
-        posicao = int(len(df) * (1 - args.test_size))
+        posicao = min(int(len(df) * (1 - args.test_size)), len(df) - 1)        
         corte = df[col_tempo].iloc[posicao]
         treino = df[df[col_tempo] < corte]
         teste = df[df[col_tempo] >= corte]
@@ -167,6 +172,8 @@ def dividir(df, atributos, col_tempo, args):
             n_splits=args.cv_folds, shuffle=True, random_state=args.semente
         )
 
+    if treino.empty or teste.empty:
+        raise ValueError("A divisão gerou um conjunto de treino ou teste vazio.")
     if treino[ALVO].nunique() < 2 or teste[ALVO].nunique() < 2:
         raise ValueError(
             "Treino ou teste ficou com apenas uma classe. Com poucos alagamentos "
