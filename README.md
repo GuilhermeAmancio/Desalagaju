@@ -39,6 +39,7 @@ desalagaju/
 │   └── svm.py                               # Modelo de Support Vector Machine (SVM)
 │
 ├── tests/                   # Testes automatizados com dados sintéticos
+│   ├── test_arvore_decisao.py               # Testes unitários e ponta a ponta da Árvore de Decisão
 │   ├── test_regressao_logistica.py          # Testes unitários e ponta a ponta da Regressão Logística
 │   └── test_svm.py                          # Testes unitários, sementes e ponta a ponta do SVM
 │
@@ -64,6 +65,7 @@ desalagaju/
 | `src/arvore_decisao.py` | Treinar e avaliar o classificador de Árvore de Decisão, exportando também as regras extraídas. |
 | `src/svm.py` | Treinar e avaliar o classificador SVM (com comparação de padronização, calibração de probabilidades e importância por permutação). |
 | `tests/` | Organizar testes automatizados, à medida que forem implementados. |
+| `tests/test_arvore_decisao.py` | Validar carregamento, divisão, métricas, treinamento, regras e execução ponta a ponta da Árvore de Decisão com dados sintéticos. |
 | `tests/test_regressao_logistica.py` | Validar carregamento, divisão, métricas, pipeline e execução ponta a ponta da Regressão Logística com dados sintéticos. |
 | `tests/test_svm.py` | Validar carregamento, divisão, métricas, padronização, variação de sementes e execução ponta a ponta do SVM com dados sintéticos. |
 | `.gitignore` | Definir arquivos e diretórios que não devem ser versionados. |
@@ -292,6 +294,7 @@ python -m unittest discover -s tests -v
 Para executar suítes individuais:
 
 ```powershell
+python -m unittest tests.test_arvore_decisao -v
 python -m unittest tests.test_regressao_logistica -v
 python -m unittest tests.test_svm -v
 ```
@@ -460,7 +463,7 @@ Boas práticas:
 - [x] Registro das dependências em `requirements.txt`.
 - [x] Regras de exclusão de arquivos locais no `.gitignore`.
 - [x] Implementação dos scripts de classificação (`src/regressao_logistica.py`, `src/arvore_decisao.py`, `src/svm.py`) e experimentos complementares de Regressão Logística (`src/experimentos_regressao_logistica.py`).
-- [x] Testes automatizados com dados sintéticos para Regressão Logística (`tests/test_regressao_logistica.py`) e SVM (`tests/test_svm.py`, incluindo avaliação por variação de sementes).
+- [x] Testes automatizados com dados sintéticos para Árvore de Decisão (`tests/test_arvore_decisao.py`), Regressão Logística (`tests/test_regressao_logistica.py`) e SVM (`tests/test_svm.py`, incluindo avaliação por variação de sementes).
 
 ### Pendente
 
