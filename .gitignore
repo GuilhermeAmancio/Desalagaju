@@ -12,5 +12,4 @@ __pycache__/
 .env
 
 # Dados locais
-data/raw/
 data/processed/

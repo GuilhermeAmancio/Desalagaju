@@ -43,7 +43,7 @@ COL_JANELA_VALIDA = "janela_3h_valida"
 COLUNAS_TEMPO = ["datahora_utc", "datahora"]
 COLUNAS_ID = ["codEstacao"]
 ATRIBUTOS_PADRAO = ["chuva_acumulada_3h_mm", "nivel_mare", "n_medicoes_3h"]
-SEMENTE = 42
+SEMENTE = 67
 
 GRADE_HIPERPARAMETROS = {
     "criterion": ["gini", "entropy", "log_loss"],
