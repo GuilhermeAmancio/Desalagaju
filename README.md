@@ -100,7 +100,7 @@ As principais colunas são:
 | `datahora` | Data e hora informadas no arquivo original. |
 | `valorMedida` | Valor informado pelo sistema de monitoramento. |
 
-A interpretação de `valorMedida`, incluindo sua semântica temporal e a forma adequada de calcular acumulações, deve ser confirmada na documentação da fonte. A implementação atual utiliza uma regra de acumulação e validação que ainda precisa de avaliação metodológica.
+A documentação oficial do CEMADEN confirma que os registros de precipitação são fornecidos em UTC, que `valorMedida` representa chuva acumulada em milímetros desde a última transmissão (a cada 10 minutos quando chove, a cada 60 minutos quando não chove), e que todos os dados são disponibilizados em horário UTC. A documentação técnica completa está em [docs/VALIDACAO_DADOS_MODELOS.md](docs/VALIDACAO_DADOS_MODELOS.md).
 
 ### 3.2. Dados de maré
 
@@ -165,13 +165,14 @@ O arquivo processado contém as colunas originais e atributos adicionais.
 
 ### 4.4. Critérios atuais de validação
 
-A implementação utiliza critérios provisórios para identificar janelas com cobertura temporal insuficiente:
+A implementação utiliza os seguintes critérios para identificar janelas com cobertura temporal suficiente:
 
-- Quando há registros de precipitação positiva na janela, os intervalos entre observações relevantes devem respeitar o limite de dez minutos.
-- Quando todos os valores da janela são zero, é permitido um intervalo de até sessenta minutos.
-- As janelas que não atendem aos critérios são marcadas como inválidas, e a acumulação correspondente recebe valor ausente.
+- Existe pelo menos uma observação dentro de 60 minutos da borda inicial da janela.
+- Nenhum intervalo interno da janela supera 60 minutos.
+- O número de observações na janela alcança pelo menos 80% do esperado, baseado na mediana dos intervalos observados na série da estação.
+- As janelas que não atendem aos critérios são marcadas como inválidas, e a acumulação correspondente recebe valor ausente (NaN).
 
-Esses critérios são decisões metodológicas em avaliação. Eles não garantem, por si só, que todos os valores acumulados correspondam perfeitamente à precipitação real.
+Esses critérios são decisões metodológicas em avaliação. Eles não garantem, por si só, que todos os valores acumulados correspondam perfeitamente à precipitação real. Uma limitação conhecida é que a frequência esperada é calculada a partir da mediana dos intervalos dentro da própria janela, o que pode reduzir artificialmente o número esperado de medições quando existem lacunas.
 
 > **Importante:** uma janela inválida não significa que não houve chuva. Valores ausentes não devem ser substituídos automaticamente por zero.
 
@@ -195,7 +196,7 @@ Segundo os critérios de validação atualmente implementados, os resultados amb
 | `280030802A` | 17.487 | 12.758 | 72,96% |
 | `280030803A` | 3.038 | 1.317 | 43,35% |
 
-A estação `280030802A` apresenta a maior proporção de janelas válidas, enquanto a estação `280030803A` apresenta a menor.
+A estação `280030802A` apresenta a maior proporção de janelas válidas (98,92%). A estação `280030803A` está presente nos dados brutos mas apresenta cobertura reduzida (47,83% de janelas válidas), principalmente por lacunas na borda inicial e intervalos grandes entre observações. Não há evidência local suficiente para afirmar desativação ou falha física. Veja mais detalhes em [docs/VALIDACAO_DADOS_MODELOS.md](docs/VALIDACAO_DADOS_MODELOS.md).
 
 ### Resultados da base integrada com filtragem efetiva
 
@@ -203,11 +204,13 @@ Após a aplicação da filtragem rigorosa por ocorrências efetivas de alagament
 
 - **Total de registos na base:** 32.757
 - **Registos com alagamento efetivo (`alagamento = 1`):** 863 (2.63%)
-- **Datas únicas afetadas:** 13 dias com ocorrências reais confirmadas.
+- **Datas únicas afetadas:** 13 dias com ocorrências registradas na base (conforme critério `CATEGORIAS_EFETIVAS` do script `integrar_base.py`).
 
-Datas com alagamento efetivo mapeadas na base:
+Datas mapeadas na base:
 
 `2025-01-11`, `2025-04-12`, `2025-04-15`, `2025-04-24`, `2025-05-07`, `2025-05-20`, `2025-06-14`, `2025-06-30`, `2026-02-08`, `2026-02-19`, `2026-03-01`, `2026-03-02` e `2026-03-05`.
+
+> **Observação:** a contagem de 13 datas acima segue o critério `CATEGORIAS_EFETIVAS` do script de integração. Uma classificação alternativa proposta na auditoria dos dados (docs/QUALIDADE_DOS_DADOS.md) agrupa as 25 categorias do Excel em 5 grupos metodológicos, resultando em 8 datas de alagamento confirmado + 3 de inundação confirmada (11 datas confirmadas), com divergências ainda pendentes de reconciliação. Consulte docs/VALIDACAO_DADOS_MODELOS.md para detalhes.
 
 ## 6. Requisitos e execução
 

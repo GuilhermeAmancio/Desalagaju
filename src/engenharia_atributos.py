@@ -7,6 +7,7 @@ import pandas as pd
 FUSO_LOCAL = "America/Maceio"
 JANELA = pd.Timedelta(hours=3)
 INTERVALO_MAXIMO_MIN = 60
+COBERTURA_MINIMA = 0.80
 
 RAIZ = Path(__file__).resolve().parent.parent
 PASTA_CEMADEN = RAIZ / "data" / "raw" / "cemaden"
@@ -120,6 +121,19 @@ def calcular_chuva_3h_por_estacao(grupo):
     tempos_ns = tempos.asi8
     janela_ns = JANELA.value
 
+    intervalos_serie_ns = np.diff(tempos_ns)
+    intervalos_serie_ns = intervalos_serie_ns[intervalos_serie_ns > 0]
+    if len(intervalos_serie_ns):
+        intervalo_mediano_ns = int(np.median(intervalos_serie_ns))
+    else:
+        intervalo_mediano_ns = limite_ns
+    medicoes_esperadas = int(
+        np.ceil(JANELA.value / intervalo_mediano_ns)
+    )
+    medicoes_minimas = int(
+        np.ceil(COBERTURA_MINIMA * medicoes_esperadas)
+    )
+
     for i, tempo_ns in enumerate(tempos_ns):
         inicio_ns = tempo_ns - janela_ns
 
@@ -142,21 +156,19 @@ def calcular_chuva_3h_por_estacao(grupo):
         maior_min = float(intervalos_ns.max() / 60_000_000_000)
         maior_intervalo[i] = maior_min
 
-        tem_chuva = bool((valores[inicio : i + 1] > 0).any())
-
-        limite_janela_ns = pd.Timedelta(
-            minutes=10 if tem_chuva else 60
-        ).value
-
         cobertura_borda = (
-            (tempos_ns[inicio] - inicio_ns) <= limite_janela_ns
+            (tempos_ns[inicio] - inicio_ns) <= limite_ns
         )
 
         sem_lacunas_grandes = bool(
-            (intervalos_ns <= limite_janela_ns).all()
+            (intervalos_ns <= limite_ns).all()
         )
 
-        if cobertura_borda and sem_lacunas_grandes:
+        cobertura_minima = (
+            n_medicoes[i] >= medicoes_minimas
+        )
+
+        if cobertura_borda and sem_lacunas_grandes and cobertura_minima:
             janela_valida[i] = True
             acumulada[i] = valores[inicio : i + 1].sum()
 
