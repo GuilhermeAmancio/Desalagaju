@@ -184,17 +184,17 @@ Segundo os critérios de validação atualmente implementados, os resultados amb
 
 | Resultado | Quantidade | Proporção |
 |---|---:|---:|
-| Janelas válidas | 22.536 | 68,80% |
-| Janelas inválidas | 10.221 | 31,20% |
+| Janelas válidas | 30.181 | 92,14% |
+| Janelas inválidas | 2.576 | 7,86% |
 | Total | 32.757 | 100% |
 
 ### Cobertura por estação
 
 | Estação | Registros | Janelas válidas | Proporção válida |
 |---|---:|---:|---:|
-| `280030801A` | 12.232 | 8.461 | 69,17% |
-| `280030802A` | 17.487 | 12.758 | 72,96% |
-| `280030803A` | 3.038 | 1.317 | 43,35% |
+| `280030801A` | 12.232 | 11.430 | 93,44% |
+| `280030802A` | 17.487 | 17.298 | 98,92% |
+| `280030803A` | 3.038 | 1.453 | 47,83% |
 
 A estação `280030802A` apresenta a maior proporção de janelas válidas (98,92%). A estação `280030803A` está presente nos dados brutos mas apresenta cobertura reduzida (47,83% de janelas válidas), principalmente por lacunas na borda inicial e intervalos grandes entre observações. Não há evidência local suficiente para afirmar desativação ou falha física. Veja mais detalhes em [docs/VALIDACAO_DADOS_MODELOS.md](docs/VALIDACAO_DADOS_MODELOS.md).
 
@@ -203,7 +203,7 @@ A estação `280030802A` apresenta a maior proporção de janelas válidas (98,9
 Após a aplicação da filtragem rigorosa por ocorrências efetivas de alagamento, a base consolidada (`data/processed/base_integrada.csv`) apresenta:
 
 - **Total de registos na base:** 32.757
-- **Registos com alagamento efetivo (`alagamento = 1`):** 863 (2.63%)
+- **Registos com alagamento efetivo (`alagamento = 1`):** 898 (2,74%)
 - **Datas únicas afetadas:** 13 dias com ocorrências registradas na base (conforme critério `CATEGORIAS_EFETIVAS` do script `integrar_base.py`).
 
 Datas mapeadas na base:
@@ -408,7 +408,7 @@ Os três classificadores devem utilizar a mesma definição da variável-alvo, o
 - Considerar uma separação temporal se o objetivo for estimar o desempenho em períodos futuros.
 - Ajustar transformações e hiperparâmetros usando somente os dados de treinamento.
 - Aplicar padronização nos modelos que necessitam dela, sem utilizar informações do conjunto de teste.
-- Considerar o possível desequilíbrio entre as classes (com os positivos representando cerca de 2.63% da base).
+- Considerar o possível desequilíbrio entre as classes (com os positivos representando cerca de 2,74% da base).
 - Avaliar os modelos no mesmo conjunto de teste.
 
 ### Métricas sugeridas
@@ -460,22 +460,22 @@ Boas práticas:
 - [x] Organização dos arquivos brutos de precipitação do CEMADEN, de maré e do Excel de ocorrências.
 - [x] Scripts de engenharia de atributos (`src/engenharia_atributos.py`, `src/mare.py`).
 - [x] Implementação da filtragem rigorosa por ocorrências efetivas de alagamento (`CATEGORIAS_EFETIVAS`).
-- [x] Script de integração automatizada gerando `data/processed/base_integrada.csv` com 863 registos positivos (2.63%).
+- [x] Script de integração automatizada gerando `data/processed/base_integrada.csv` com 898 registos positivos (2,74%).
 - [x] Padronização terminológica em português (termo "arquivo" utilizado consistentemente nos códigos).
 - [x] Geração de indicadores de validade, cobertura temporal e conversão de fusos horários.
 - [x] Registro das dependências em `requirements.txt`.
 - [x] Regras de exclusão de arquivos locais no `.gitignore`.
 - [x] Implementação dos scripts de classificação (`src/regressao_logistica.py`, `src/arvore_decisao.py`, `src/svm.py`) e experimentos complementares de Regressão Logística (`src/experimentos_regressao_logistica.py`).
 - [x] Testes automatizados com dados sintéticos para Árvore de Decisão (`tests/test_arvore_decisao.py`), Regressão Logística (`tests/test_regressao_logistica.py`) e SVM (`tests/test_svm.py`, incluindo avaliação por variação de sementes).
+- [x] Confirmar a interpretação de `valorMedida` na documentação do CEMADEN.
+- [x] Investigar a cobertura reduzida da estação `280030803A`.
+- [x] Definir o protocolo de avaliação.
+- [x] Realizar a comparação dos modelos.
+- [x] Documentar os resultados e as conclusões.
 
 ### Pendente
 
-- [ ] Confirmar a interpretação de `valorMedida` na documentação do CEMADEN.
 - [ ] Revisar e justificar os critérios de validade das janelas de três horas.
-- [ ] Investigar a cobertura reduzida da estação `280030803A`.
-- [ ] Definir o protocolo de avaliação.
-- [ ] Realizar a comparação dos modelos.
-- [ ] Documentar os resultados e as conclusões.
 
 ## 12. Limitações
 

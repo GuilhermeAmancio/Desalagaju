@@ -49,7 +49,7 @@ def main():
     print(f"[2/4] A carregar base ambiental: {ARQUIVO_AMBIENTAL.name}...")
     df_ambiental = pd.read_csv(ARQUIVO_AMBIENTAL, encoding="utf-8-sig")
     df_ambiental["datahora_utc"] = pd.to_datetime(df_ambiental["datahora_utc"], utc=True)
-    df_ambiental["data_str"] = df_ambiental["datahora_utc"].dt.strftime("%Y-%m-%d")
+    df_ambiental["data_str"] = df_ambiental["datahora_utc"].dt.tz_convert("America/Maceio").dt.strftime("%Y-%m-%d")
 
     # Processar Excel
     col_data = next(c for c in df_labels.columns if "data" in c.lower())

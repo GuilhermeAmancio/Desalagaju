@@ -79,7 +79,7 @@ def carregar_base(path: Path, atributos: list[str], coluna_dia: str) -> pd.DataF
     if invalidos:
         raise ValueError(f"O alvo precisa ser binário (0/1). Valores encontrados: {invalidos}")
     df[TARGET] = df[TARGET].astype(int)
-    df["__dia"] = df[coluna_dia].dt.floor("D")
+    df["__dia"] = df[coluna_dia].dt.tz_convert("America/Maceio").dt.floor("D")
 
     # Um dia deve possuir um único rótulo. Não escolhemos silenciosamente entre
     # rótulos divergentes: isso precisa ser corrigido na integração da base.
@@ -144,7 +144,7 @@ class CVPorDia:
             yield treino_idx, val_idx
 
     def get_n_splits(self, X=None, y=None, groups=None):
-        return self.n_splits
+        return len(list(self.split(X, y)))
 
 
 def scores_e_classes(modelo, X):
